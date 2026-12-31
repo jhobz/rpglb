@@ -41,6 +41,7 @@ import { EventSweepstakesComponent } from "./event-sweepstakes/event-sweepstakes
 import { FooterComponent } from "./footer/footer.component"
 import { GameSubmissionComponent } from "./game-submission/game-submission.component"
 import { GamesListPageComponent } from "./games-list-page/games-list-page.component"
+import { HomePageComponent } from "./home-page/home-page.component"
 import { LoginComponent } from "./login/login.component"
 import { MoneifyPipe } from "./moneify.pipe"
 import { NavbarComponent } from "./navbar/navbar.component"
@@ -79,6 +80,7 @@ import { EmailTestPageComponent } from './email-test-page/email-test-page.compon
     declarations: [
         AppComponent,
         EventHomeComponent,
+        HomePageComponent,
         MoneifyPipe,
         EventRulesComponent,
         EventSweepstakesComponent,

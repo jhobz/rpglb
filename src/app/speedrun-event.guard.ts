@@ -27,7 +27,7 @@ export class SpeedrunEventGuard implements CanActivate {
             .subscribe((srEvent: SpeedrunEvent) => {
                 route = this.getRoute(srEvent)
                 this.router.navigate([route], {
-                    skipLocationChange: state.url === "/",
+                    replaceUrl: true,
                 })
             })
         return true
