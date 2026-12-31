@@ -3,9 +3,9 @@ import { MatSnackBar } from "@angular/material"
 import { Router } from "@angular/router"
 
 import { AuthenticationService, TokenUserInfo } from "../authentication.service"
+import { SpeedrunEvent, SpeedrunEventService } from "../speedrun-event.service"
 import { User } from "../user"
 import { UserService } from "../user.service"
-import { SpeedrunEvent, SpeedrunEventService } from "../speedrun-event.service"
 
 @Component({
     selector: "app-admin-page",
@@ -16,7 +16,7 @@ import { SpeedrunEvent, SpeedrunEventService } from "../speedrun-event.service"
 export class AdminPageComponent implements OnInit {
     userList: User[] = []
     attendees: User[] = []
-    user: TokenUserInfo
+    user?: TokenUserInfo
     speedrunEvent: SpeedrunEvent = {
         name: "",
         shortname: "",
@@ -27,8 +27,63 @@ export class AdminPageComponent implements OnInit {
         active: false,
         state: "pre",
     } as SpeedrunEvent
-    adminControlsEnabled: boolean
+    adminControlsEnabled: boolean = false
     stateOptions = ["pre", "live", "post"]
+    dateGroups = [
+        {
+            key: "event",
+            label: "Event",
+            fields: [
+                { key: "start", label: "Start" },
+                { key: "end", label: "End" },
+            ],
+        },
+        {
+            key: "games",
+            label: "Games",
+            fields: [
+                { key: "submissionsOpen", label: "Submissions open" },
+                { key: "submissionsClose", label: "Submissions close" },
+                { key: "listRelease", label: "Games list release" },
+                { key: "scheduleRelease", label: "Schedule release" },
+            ],
+        },
+        {
+            key: "registration",
+            label: "Registration",
+            fields: [
+                { key: "open", label: "Open" },
+                { key: "close", label: "Close" },
+                { key: "refundDeadline", label: "Refund deadline" },
+            ],
+        },
+        {
+            key: "prizes",
+            label: "Prizes",
+            fields: [
+                { key: "submissionsOpen", label: "Submissions open" },
+                { key: "submissionsClose", label: "Submissions close" },
+            ],
+        },
+        {
+            key: "volunteers",
+            label: "Volunteers",
+            fields: [
+                { key: "applicationsOpen", label: "Applications open" },
+                { key: "applicationsClose", label: "Applications close" },
+                { key: "scheduleRelease", label: "Schedule release" },
+            ],
+        },
+        {
+            key: "misc",
+            label: "Miscellaneous",
+            fields: [
+                { key: "covidPolicy", label: "COVID Policy" },
+                { key: "eventMerchOpen", label: "Event merch open" },
+                { key: "eventMerchClose", label: "Event merch close" },
+            ],
+        },
+    ]
     @ViewChild("form") form: any
 
     constructor(
@@ -36,7 +91,7 @@ export class AdminPageComponent implements OnInit {
         private snackBar: MatSnackBar,
         private speedrunEventService: SpeedrunEventService,
         private userService: UserService,
-        private router: Router
+        private router: Router,
     ) {}
 
     ngOnInit() {
@@ -64,7 +119,7 @@ export class AdminPageComponent implements OnInit {
             (users: User[]) => {
                 this.userList = users
                 this.attendees = this.userList.filter((u) =>
-                    u.roles.includes("attendee")
+                    u.roles.includes("attendee"),
                 )
             },
             (err: any) => {
@@ -73,7 +128,7 @@ export class AdminPageComponent implements OnInit {
                 } else {
                     console.error(err.message)
                 }
-            }
+            },
         )
     }
 
@@ -81,11 +136,11 @@ export class AdminPageComponent implements OnInit {
         this.adminControlsEnabled = true
     }
 
-    updateSpeedrunEvent(
-        propertyName: string,
-        propertyValue: any,
+    updateSpeedrunEvent<K extends keyof SpeedrunEvent>(
+        propertyName: K,
+        propertyValue: SpeedrunEvent[K],
         readableName: string,
-        readableValue: string
+        readableValue: string,
     ) {
         this.speedrunEvent[propertyName] = propertyValue
         this.speedrunEventService
@@ -98,7 +153,7 @@ export class AdminPageComponent implements OnInit {
                         {
                             duration: 5000,
                             panelClass: ["snack-success", "no-action"],
-                        }
+                        },
                     )
                     this.speedrunEvent = srEvent
                 },
@@ -109,11 +164,10 @@ export class AdminPageComponent implements OnInit {
                         {
                             duration: 5000,
                             panelClass: ["snack-warn", "no-action"],
-                        }
+                        },
                     )
                     console.error("FAILED TO UPDATE SPEEDRUN EVENT")
-                    this.speedrunEvent[propertyName] = !propertyValue
-                }
+                },
             )
     }
 
@@ -124,7 +178,7 @@ export class AdminPageComponent implements OnInit {
                     "areGameSubmissionsOpen",
                     value,
                     "Game submissions",
-                    value ? "open" : "closed"
+                    value ? "open" : "closed",
                 )
                 break
             case "gamesList":
@@ -132,7 +186,7 @@ export class AdminPageComponent implements OnInit {
                     "isGamesListPublic",
                     value,
                     "Games list & schedule",
-                    value ? "public" : "private"
+                    value ? "public" : "private",
                 )
                 break
             case "registration":
@@ -140,7 +194,7 @@ export class AdminPageComponent implements OnInit {
                     "isRegistrationOpen",
                     value,
                     "Registration",
-                    value ? "open" : "closed"
+                    value ? "open" : "closed",
                 )
                 break
             case "volunteerSubmissions":
@@ -148,7 +202,7 @@ export class AdminPageComponent implements OnInit {
                     "areVolunteerSubmissionsOpen",
                     value,
                     "Volunteer submissions",
-                    value ? "open" : "closed"
+                    value ? "open" : "closed",
                 )
                 break
             case "prizeSubmissions":
@@ -156,7 +210,7 @@ export class AdminPageComponent implements OnInit {
                     "arePrizeSubmissionsOpen",
                     value,
                     "Prize submissions",
-                    value ? "open" : "closed"
+                    value ? "open" : "closed",
                 )
                 break
             case "eventState":
@@ -165,6 +219,31 @@ export class AdminPageComponent implements OnInit {
             default:
                 console.error("unrecognized state change!")
         }
+    }
+
+    getDateInputValue(group: string, field: string): string {
+        const dates: any = this.speedrunEvent.dates
+        const value = dates && dates[group] && dates[group][field]
+        const date = new Date(value || "")
+        if (isNaN(date.getTime())) return ""
+
+        const pad = (num: number, length = 2) =>
+            String(num).padStart(length, "0")
+        const day = [
+            pad(date.getFullYear(), 4),
+            pad(date.getMonth() + 1),
+            pad(date.getDate()),
+        ].join("-")
+        const time = [pad(date.getHours()), pad(date.getMinutes())]
+        if (date.getSeconds()) time.push(pad(date.getSeconds()))
+        return `${day}T${time.join(":")}`
+    }
+
+    setDate(group: string, field: string, value: string) {
+        const dates: any = this.speedrunEvent.dates || {}
+        dates[group] = dates[group] || {}
+        dates[group][field] = value ? new Date(value).toISOString() : ""
+        this.speedrunEvent.dates = dates
     }
 
     submitForm() {
@@ -184,7 +263,7 @@ export class AdminPageComponent implements OnInit {
                         panelClass: ["snack-warn", "no-action"],
                     })
                     console.error("FAILED TO UPDATE SPEEDRUN EVENT")
-                }
+                },
             )
     }
 

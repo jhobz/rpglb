@@ -1,4 +1,4 @@
-@import '../../rpglb-dark-theme.scss';
+@import "../../rpglb-dark-theme.scss";
 
 $primary: map-get($rpglb-app-theme, primary);
 $warn: map-get($rpglb-app-theme, warn);
@@ -61,11 +61,11 @@ legend > .floating-button {
 }
 
 /deep/ .event-controls:not(:disabled) mat-slide-toggle {
-	color: mat-color($warn, lighter);
+    color: mat-color($warn, lighter);
 
-	&.mat-checked {
-		color: mat-color($primary, 200);
-	}
+    &.mat-checked {
+        color: mat-color($primary, 200);
+    }
 }
 
 /* Event info */
@@ -83,6 +83,24 @@ legend > .floating-button {
         margin: 0;
         min-width: 750px;
     }
+
+    .date-fieldset {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 0;
+
+        mat-form-field {
+            flex: 0 0 260px;
+        }
+
+        input {
+            color-scheme: dark;
+        }
+
+        &:not(:last-of-type) {
+            margin-bottom: 1em;
+        }
+    }
 }
 
 /* User lists */
@@ -97,7 +115,7 @@ legend > .floating-button {
 }
 
 hr {
-    border-color:#666;
+    border-color: #666;
 }
 
 .header {

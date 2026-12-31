@@ -217,6 +217,30 @@
                 <span matSuffix>USD</span>
             </mat-form-field>
 
+            <h4>Dates</h4>
+            <p class="subtle">
+                All times are in your local time zone. Not all fields use the
+                time component. You can probably leave them as-is.
+            </p>
+
+            <fieldset
+                *ngFor="let group of dateGroups"
+                class="flex-container small-fieldset date-fieldset"
+            >
+                <legend>{{ group.label }}</legend>
+                <mat-form-field *ngFor="let field of group.fields">
+                    <mat-label>{{ field.label }}</mat-label>
+                    <input
+                        matInput
+                        type="datetime-local"
+                        max="9999-12-31T23:59"
+                        [name]="group.key + '.' + field.key"
+                        [ngModel]="getDateInputValue(group.key, field.key)"
+                        (ngModelChange)="setDate(group.key, field.key, $event)"
+                    />
+                </mat-form-field>
+            </fieldset>
+
             <h4>Links</h4>
 
             <div class="flex-container">
