@@ -1,0 +1,5 @@
+<app-event-home *ngIf="speedrunEvent?.state === 'live'; else preEventHome">
+</app-event-home>
+<ng-template #preEventHome>
+    <app-pre-event-home-page></app-pre-event-home-page>
+</ng-template>

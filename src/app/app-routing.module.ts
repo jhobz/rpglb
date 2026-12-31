@@ -9,6 +9,7 @@ import { EventHomeComponent } from "./event-home/event-home.component"
 import { EventRulesComponent } from "./event-rules/event-rules.component"
 import { EventSweepstakesComponent } from "./event-sweepstakes/event-sweepstakes.component"
 import { GamesListPageComponent } from "./games-list-page/games-list-page.component"
+import { HomePageComponent } from "./home-page/home-page.component"
 import { LoginComponent } from "./login/login.component"
 import { PasswordResetPageComponent } from "./password-reset-page/password-reset-page.component"
 import { PreEventHomePageComponent } from "./pre-event-home-page/pre-event-home-page.component"
@@ -29,9 +30,8 @@ import { EmailTestPageComponent } from "./email-test-page/email-test-page.compon
 const routes: Routes = [
     {
         path: "",
-        component: PreEventHomePageComponent,
+        component: HomePageComponent,
         pathMatch: "full",
-        canActivate: [SpeedrunEventGuard],
         // TODO: Convert pages that need the SpeedrunEvent to use this resolver to get it
         resolve: {
             speedrunEvent: SpeedrunEventResolver,
